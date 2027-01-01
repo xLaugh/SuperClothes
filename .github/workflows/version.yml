@@ -1,0 +1,30 @@
+# Pousser une étiquette « v0.2.0 » fabrique cette version et la publie.
+# Les logiciels déjà installés la trouvent au démarrage suivant.
+name: Publier une version
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publier:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: L'étiquette et Cargo.toml annoncent la même version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "étiquette $GITHUB_REF_NAME, Cargo.toml $version"; exit 1; }
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked --bin superclothes
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" target/release/superclothes.exe --title "SuperClothes ${GITHUB_REF_NAME#v}" --generate-notes

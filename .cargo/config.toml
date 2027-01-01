@@ -1,0 +1,3 @@
+# Le logiciel doit démarrer sur un Windows où les bibliothèques de Visual Studio ne sont pas installées.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
