@@ -669,6 +669,17 @@ fn parametres_et_mise_a_jour_prete() {
 
 /// Cliquer dans la vue donne la couleur du pack sous la souris.
 #[test]
+fn reglages_a_cote_du_programme_portable() {
+    let d = std::env::temp_dir().join(format!("superclothes-portable-{}", std::process::id()));
+    std::fs::create_dir_all(&d).unwrap();
+    let exe = d.join("superclothes.exe");
+    assert_eq!(super::reglages_portables(&exe), None);
+    std::fs::write(d.join("portable.txt"), "").unwrap();
+    assert_eq!(super::reglages_portables(&exe), Some(d.join("reglages.json")));
+    std::fs::remove_dir_all(d).unwrap();
+}
+
+#[test]
 fn edition_cachee() {
     let d = pack_factice("edition-cachee", 1);
     let ctx = egui::Context::default();

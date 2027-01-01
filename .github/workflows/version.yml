@@ -26,8 +26,20 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - run: cargo test --release --locked
       - run: cargo build --release --locked --bin superclothes
+      - name: Version portable
+        run: |
+          mkdir -p portable/SuperClothes
+          cp target/release/superclothes.exe assets/portable.txt LICENSE portable/SuperClothes/
+          cd portable && 7z a -tzip ../superclothes-portable.zip SuperClothes
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" target/release/superclothes.exe --title "SuperClothes ${GITHUB_REF_NAME#v}" --generate-notes
+        run: |
+          # Une version déjà publiée garde sa page : seuls ses fichiers sont remplacés.
+          fichiers="target/release/superclothes.exe superclothes-portable.zip"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $fichiers --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $fichiers --title "SuperClothes ${GITHUB_REF_NAME#v}" --generate-notes
+          fi

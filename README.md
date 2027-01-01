@@ -1,35 +1,33 @@
 # SuperClothes
 
-Trier les vêtements de packs FiveM et exporter un pack qui ne contient que ceux que l'on garde.
-Les packs d'origine sont seulement lus. Chaque export va dans un nouveau dossier.
+Un logiciel Windows gratuit pour trier les vêtements de packs FiveM. On voit chaque vêtement en 3D, on garde ou on retire, et il exporte un pack propre avec ce qui reste.
 
-## Lancer
+![SuperClothes : la liste des hauts, certains gardés, d'autres retirés, et une veste en 3D à droite](docs/capture.png)
 
-`target\release\superclothes.exe`, puis « Ouvrir un dossier… ». Le dernier dossier se rouvre tout seul.
-On peut ouvrir un pack seul ou un dossier qui en contient plusieurs (déjà décompressés, les .zip sont ignorés).
+- Ouvre plusieurs packs à la fois et montre vêtements, tatouages et maquillages.
+- Retire un vêtement entier, ou seulement une de ses variantes.
+- Peut garder les mêmes numéros, pour que les tenues enregistrées des joueurs restent justes.
+- Repère les textures de plus de 16 Mo que FiveM signale, et les allège si on le demande.
+- Lit seulement les packs d'origine. Chaque export va dans un nouveau dossier, puis il est relu et contrôlé.
 
-Recompiler : `cargo build --release`. Tests : `cargo test --release`.
+## Télécharger
 
-La barre du haut déplace la fenêtre, un double-clic l'agrandit. La lune ou le soleil change de thème ; le choix est retenu.
-L'engrenage ouvre les paramètres : thème, mises à jour, version, code source.
+Sur la page [Releases](https://github.com/xLaugh/SuperClothes/releases/latest), deux fichiers au choix. Aucun ne s'installe.
 
-## Mises à jour
+| Fichier | Réglages (thème, dernier dossier) |
+| --- | --- |
+| `superclothes.exe` | rangés dans Windows, `%APPDATA%\SuperClothes` |
+| `superclothes-portable.zip` | gardés à côté du programme, pratique sur une clé USB |
 
-Au démarrage, le logiciel demande à GitHub s'il existe une version plus récente. Si oui, il la télécharge,
-vérifie son empreinte et la met en place. Elle sert au démarrage suivant, ou tout de suite avec le bouton
-« Mettre à jour » en haut. Les choix et les modifications ne bougent pas.
+Windows peut afficher un avertissement au premier lancement, car le logiciel n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ».
 
-- Décocher « Installer les nouvelles versions toutes seules » dans les paramètres : plus rien ne se fait sans un clic.
-- Sans réseau, ou si le fichier reçu est abîmé, la version en place reste.
-- Le logiciel doit être dans un dossier où l'on peut écrire, donc pas dans `Program Files`.
+## Commencer
 
-### Publier une version
+1. « Ouvrir un dossier… » : un pack seul, ou un dossier qui en contient plusieurs. Il faut les décompresser avant, les `.zip` sont ignorés.
+2. **G** pour garder, **R** pour retirer. Le vêtement suivant arrive tout seul.
+3. « Exporter… », puis essayer le pack sur un serveur de test avant la production.
 
-1. Changer `version` dans `Cargo.toml`, puis lancer `cargo check` pour mettre `Cargo.lock` au même numéro.
-2. Envoyer le tout sur GitHub.
-3. Pousser l'étiquette du même numéro, par exemple `git tag v0.2.0` puis `git push origin v0.2.0`.
-
-GitHub lance alors les tests, compile `superclothes.exe` et le publie (`.github/workflows/version.yml`).
+La lune ou le soleil change de thème. L'engrenage ouvre les paramètres.
 
 ## Trier
 
@@ -57,8 +55,6 @@ Tout se passe à droite, sous le vêtement choisi. Le résultat se voit aussitô
 - **Fichier** : pack d'origine, poids, effet de l'allègement.
 
 Ctrl+Z annule, « Original » efface tout pour cette texture, le filtre « Modifiés » retrouve ce qui a changé.
-
-L'édition des couleurs et des images, et l'ajout de variantes, sont cachés pour l'instant (`EDITION` dans `src/interface/mod.rs`). Ce qui a déjà été modifié reste appliqué à l'export ; « Original » l'efface.
 
 Les packs d'origine ne changent pas : les réglages vont dans `superclothes-retouches.json` et les images dans le dossier `superclothes-retouches`, à côté des choix.
 Ils sont appliqués à l'export, aux éléments gardés. Une image supprimée de ce dossier arrête l'export avec un message.
@@ -110,6 +106,16 @@ Une texture DXT5 sans transparence passe en DXT1 : moitié moins de mémoire, au
 Un fichier à la structure inhabituelle est copié tel quel. `allegement.csv` donne le détail.
 Un modèle 3D trop lourd (mémoire « virtual ») ne s'allège pas ainsi : mieux vaut le retirer.
 
+## Mises à jour
+
+Au démarrage, le logiciel demande à GitHub s'il existe une version plus récente. Si oui, il la télécharge,
+vérifie son empreinte et la met en place. Elle sert au démarrage suivant, ou tout de suite avec le bouton
+« Mettre à jour » en haut. Les choix et les modifications ne bougent pas.
+
+- Décocher « Installer les nouvelles versions toutes seules » dans les paramètres : plus rien ne se fait sans un clic.
+- Sans réseau, ou si le fichier reçu est abîmé, la version en place reste.
+- Le logiciel doit être dans un dossier où l'on peut écrire, donc pas dans `Program Files`.
+
 ## Essayé en jeu
 
 Essai des 1er et 2 janvier 2027 sur un petit serveur local (jeu en version 3889), avec trois exports : un seul pack, deux collections, mêmes numéros.
@@ -117,6 +123,24 @@ Essai des 1er et 2 janvier 2027 sur un petit serveur local (jeu en version 3889)
 
 L'aspect a aussi été jugé bon en jeu, sur une sélection de vêtements. Ce n'est qu'un échantillon : essayez toujours un nouvel export sur le serveur de test avant la production.
 
-## Ligne de commande
+## Compiler
+
+Avec [Rust](https://rustup.rs) sous Windows : `cargo build --release`. Le programme arrive dans `target\release`. Tests : `cargo test --release`.
+
+L'édition des couleurs et des images, et l'ajout de variantes, sont cachés pour l'instant (`EDITION` dans `src/interface/mod.rs`). Ce qui a déjà été modifié reste appliqué à l'export ; « Original » l'efface.
+
+### Ligne de commande
 
 `target\release\superclothes-outil.exe` sans argument affiche ses commandes. `verifier <pack exporté>` refait le contrôle.
+
+### Publier une version
+
+1. Changer `version` dans `Cargo.toml`, puis lancer `cargo check` pour mettre `Cargo.lock` au même numéro.
+2. Envoyer le tout sur GitHub.
+3. Pousser l'étiquette du même numéro, par exemple `git tag v0.2.0` puis `git push origin v0.2.0`.
+
+GitHub lance alors les tests, compile le logiciel, prépare la version portable et publie les deux (`.github/workflows/version.yml`).
+
+## Licence
+
+[GPL 3](LICENSE). Fait avec cœur par Laugh. Les vêtements de la capture appartiennent à leurs créateurs et ne sont pas fournis.

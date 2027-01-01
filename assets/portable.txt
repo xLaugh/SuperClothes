@@ -1,0 +1,6 @@
+﻿Version portable de SuperClothes.
+
+Ce fichier dit au logiciel de garder ses réglages ici, dans reglages.json, et non dans Windows.
+Laissez-le à côté de superclothes.exe. Sans lui, le logiciel marche aussi, mais range ses réglages dans AppData.
+
+Vos choix de vêtements restent, comme toujours, dans le dossier des packs.

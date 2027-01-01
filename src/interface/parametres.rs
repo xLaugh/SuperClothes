@@ -122,7 +122,8 @@ impl Application {
                 ui.vertical(|ui| {
                     ui.add_space(4.0);
                     ui.heading("SuperClothes");
-                    ui.label(petit(format!("Version {VERSION}")));
+                    let portable = std::env::current_exe().is_ok_and(|f| super::reglages_portables(&f).is_some());
+                    ui.label(petit(format!("Version {VERSION}{}", if portable { ", portable" } else { "" })));
                 });
             });
 

@@ -152,7 +152,17 @@ fn fichier_reglages() -> Option<PathBuf> {
     if cfg!(test) {
         return None;
     }
+    let exe = std::env::current_exe().ok();
+    if let Some(f) = exe.as_deref().and_then(reglages_portables) {
+        return Some(f);
+    }
     Some(PathBuf::from(std::env::var_os("APPDATA")?).join("SuperClothes").join("reglages.json"))
+}
+
+/// La version portable se reconnaît à `portable.txt`, posé à côté du programme : ses réglages restent avec elle.
+fn reglages_portables(exe: &Path) -> Option<PathBuf> {
+    let d = exe.parent()?;
+    d.join("portable.txt").is_file().then(|| d.join("reglages.json"))
 }
 
 pub const LOGO: &[u8] = include_bytes!("../../assets/logo.png");
