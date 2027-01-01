@@ -16,7 +16,9 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout ne sait pas lire un dépôt SHA-256 comme celui-ci.
+      - name: Récupérer le code
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
       - name: L'étiquette et Cargo.toml annoncent la même version
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
@@ -27,4 +29,5 @@ jobs:
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: gh release create "$GITHUB_REF_NAME" target/release/superclothes.exe --title "SuperClothes ${GITHUB_REF_NAME#v}" --generate-notes
